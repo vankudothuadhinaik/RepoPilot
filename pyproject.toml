@@ -1,5 +1,5 @@
 [build-system]
-requires = ["hatchling>=1.33.0"]
+requires = ["hatchling>=1.32.4"]
 build-backend = "hatchling.build"
 
 [project]
@@ -13,13 +13,13 @@ authors = [{ name = "RepoPilot contributors" }]
 dependencies = [
   "fastapi>=0.115,<1.0",
   "uvicorn[standard]>=0.54.0,<1.0",
-  "pydantic>=2.14.2,<3.0",
-  "pathspec>=1.1.1,<2.0",
+  "pydantic>=2.8,<3.0",
+  "pathspec>=0.12.1,<2.0",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8.3", "pytest-cov>=6.0", "httpx>=0.28.1", "ruff>=0.17.2", "mypy>=2.4.1"]
-mcp = ["mcp>=1.0,<2.0"]
+dev = ["pytest>=8.3", "pytest-cov>=6.0", "httpx>=0.28.1", "ruff>=0.17.2", "mypy>=2.4.0"]
+mcp = ["mcp>=2.3.0,<3.0"]
 
 [project.scripts]
 repopilot = "repopilot.cli:main"
