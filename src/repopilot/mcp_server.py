@@ -1,11 +1,11 @@
 """Optional MCP server. Install with: pip install -e '.[mcp]'."""
 from __future__ import annotations
 
-from mcp.server.fastmcp import FastMCP  # type: ignore[import-not-found]
+from mcp.server.mcpserver import MCPServer  # type: ignore[import-not-found]
 
 from repopilot.store import Store
 
-mcp = FastMCP("RepoPilot")
+mcp = MCPServer("RepoPilot", version="0.1.0")
 store = Store()
 
 
