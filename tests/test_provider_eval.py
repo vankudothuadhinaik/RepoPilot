@@ -1,3 +1,5 @@
+import pytest
+
 from evals.run_provider_eval import citation_is_valid, citation_paths, score_case
 
 
@@ -18,6 +20,20 @@ def test_citation_is_valid_against_source_lines(tmp_path):
 def test_citation_rejects_path_traversal(tmp_path):
     assert not citation_is_valid({"path": "../secret", "start_line": 1,
                                   "end_line": 1, "snippet": "1: secret"}, tmp_path)
+
+def test_citation_rejects_symlink_escape(tmp_path):
+    root = tmp_path / "corpus"
+    root.mkdir()
+    outside = tmp_path / "outside.py"
+    outside.write_text("secret = True\\n", encoding="utf-8")
+    link = root / "linked.py"
+    try:
+        link.symlink_to(outside)
+    except (OSError, NotImplementedError):
+        pytest.skip("symlink creation is unavailable")
+    evidence = {"path": "linked.py", "start_line": 1, "end_line": 1,
+                "snippet": "1: secret = True"}
+    assert not citation_is_valid(evidence, root)
 
 def test_positive_case_reports_structural_metrics(tmp_path):
     source = tmp_path / "src" / "a.py"

@@ -21,8 +21,16 @@ def _citation_matches_source(item: dict[str, Any], root: Path) -> bool:
     end = item.get("end_line")
     if not path or not isinstance(start, int) or not isinstance(end, int) or start < 1 or end < start:
         return False
-    source = root / Path(path)
-    if not source.is_file() or Path(path).is_absolute() or ".." in Path(path).parts:
+    citation_path = Path(path)
+    if citation_path.is_absolute() or ".." in citation_path.parts or "\\\\" in path:
+        return False
+    try:
+        resolved_root = root.resolve(strict=True)
+        source = (resolved_root / citation_path).resolve(strict=True)
+        source.relative_to(resolved_root)
+    except (OSError, RuntimeError, ValueError):
+        return False
+    if not source.is_file():
         return False
     lines = source.read_text(encoding="utf-8").splitlines()
     if end > len(lines):

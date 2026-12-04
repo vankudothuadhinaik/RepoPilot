@@ -45,7 +45,12 @@ def _citation_matches_source(item: dict[str, Any], root: Path) -> bool:
     start, end = item.get("start_line"), item.get("end_line")
     if not _valid_relative_citation_path(path) or not _valid_citation_bounds(start, end):
         return False
-    source = root / Path(path)
+    try:
+        resolved_root = root.resolve(strict=True)
+        source = (resolved_root / Path(path)).resolve(strict=True)
+        source.relative_to(resolved_root)
+    except (OSError, RuntimeError, ValueError):
+        return False
     if not source.is_file():
         return False
     source_lines = source.read_text(encoding="utf-8").splitlines()
