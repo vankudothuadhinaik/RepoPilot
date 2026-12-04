@@ -24,6 +24,11 @@ MAX_ANSWER_CHARS = 12_000
 _LOGGER = logging.getLogger(__name__)
 
 
+def _has_instruction_like_evidence(evidence: list[dict[str, str]]) -> bool:
+    """Fail closed for retrieved snippets containing high-signal attack wording."""
+    return any(_PROMPT_INJECTION.search(item["snippet"]) for item in evidence)
+
+
 def _provider_url(raw: str) -> str | None:
     """Accept HTTPS providers, allowing plain HTTP only for loopback development."""
     try:
@@ -84,7 +89,7 @@ def generate_grounded_answer(question: str, evidence: list[dict[str, Any]]) -> s
         safe_evidence.append(entry)
     if not safe_evidence:
         return None
-    if any(_PROMPT_INJECTION.search(item["snippet"]) for item in safe_evidence):
+    if _has_instruction_like_evidence(safe_evidence):
         _LOGGER.warning(
             "Grounded answer skipped: repository evidence contains instruction-like text."
         )
