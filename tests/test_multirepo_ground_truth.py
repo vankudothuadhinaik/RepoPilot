@@ -61,6 +61,26 @@ def test_citation_range_checks_exact_source_lines_and_rejects_traversal(tmp_path
     assert not _citation_matches_source({**valid, "path": "../secret"}, tmp_path)
 
 
+def test_citation_range_rejects_symlink_escape(tmp_path):
+    root = tmp_path / "corpus"
+    root.mkdir()
+    outside = tmp_path / "outside.py"
+    outside.write_text("def answer():\n    return 42\n", encoding="utf-8")
+    link = root / "linked.py"
+    try:
+        link.symlink_to(outside)
+    except (OSError, NotImplementedError):
+        pytest.skip("symlink creation is unavailable")
+
+    citation = {
+        "path": "linked.py",
+        "start_line": 1,
+        "end_line": 2,
+        "snippet": "1: def answer():\n2:     return 42",
+    }
+    assert not _citation_matches_source(citation, root)
+
+
 def test_clean_root_excludes_all_ground_truth_and_fixture_data(tmp_path):
     from evals.multirepo_corpus import _clean_root
 
