@@ -5,6 +5,7 @@ import json
 import pytest
 
 from evals.multirepo_corpus import _citation_matches_source, _query
+from evals.run_ground_truth import _citation_matches_source as _ground_truth_citation_matches_source
 
 
 def test_multirepo_dataset_has_required_coverage_and_pinned_sources():
@@ -79,6 +80,26 @@ def test_citation_range_rejects_symlink_escape(tmp_path):
         "snippet": "1: def answer():\n2:     return 42",
     }
     assert not _citation_matches_source(citation, root)
+
+
+def test_ground_truth_citation_rejects_symlink_escape(tmp_path):
+    root = tmp_path / "corpus"
+    root.mkdir()
+    outside = tmp_path / "outside.py"
+    outside.write_text("def answer():\n    return 42\n", encoding="utf-8")
+    link = root / "linked.py"
+    try:
+        link.symlink_to(outside)
+    except (OSError, NotImplementedError):
+        pytest.skip("symlink creation is unavailable")
+
+    citation = {
+        "path": "linked.py",
+        "start_line": 1,
+        "end_line": 2,
+        "snippet": "1: def answer():\n2:     return 42",
+    }
+    assert not _ground_truth_citation_matches_source(citation, root)
 
 
 def test_clean_root_excludes_all_ground_truth_and_fixture_data(tmp_path):
