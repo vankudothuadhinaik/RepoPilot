@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="500" viewBox="0 0 1200 500" role="img" aria-labelledby="title desc">
+  <title id="title">RepoPilot evidence-grounded repository workflow</title>
+  <desc id="desc">RepoPilot safely discovers local files and extracts Python symbols and static edges into SQLite FTS5. CLI, API, optional MCP and dashboard retrieve line-addressable evidence; optional grounded answers cite that evidence.</desc>
+  <defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#64748b"/></marker><style>.bg{fill:#f8fafc}.card{fill:#fff;stroke:#cbd5e1;stroke-width:2}.blue{fill:#eff6ff;stroke:#3b82f6;stroke-width:2}.green{fill:#ecfdf5;stroke:#10b981;stroke-width:2}.t{font:700 22px system-ui;fill:#0f172a}.l{font:600 15px system-ui;fill:#0f172a}.s{font:13px system-ui;fill:#475569}.a{fill:none;stroke:#64748b;stroke-width:2.5;marker-end:url(#a)}.dash{stroke-dasharray:7 6}</style></defs>
+  <rect class="bg" width="1200" height="500" rx="24"/>
+  <text class="t" x="42" y="48">RepoPilot · inspectable evidence from local repositories</text>
+  <rect class="card" x="42" y="130" width="210" height="128" rx="16"/><text class="l" x="64" y="170">Local repository</text><text class="s" x="64" y="200">filtered file discovery</text><text class="s" x="64" y="224">safe bounded reads</text>
+  <rect class="blue" x="320" y="110" width="278" height="168" rx="16"/><text class="l" x="342" y="150">Index and parse</text><text class="s" x="342" y="180">content-hash incremental updates</text><text class="s" x="342" y="204">Python AST symbols</text><text class="s" x="342" y="228">conservative import/include edges</text><text class="s" x="342" y="252">source ranges and commit metadata</text>
+  <rect class="green" x="666" y="110" width="238" height="168" rx="16"/><text class="l" x="688" y="150">SQLite + FTS5</text><text class="s" x="688" y="180">files and symbols</text><text class="s" x="688" y="204">full-text index</text><text class="s" x="688" y="228">repository graph</text><text class="s" x="688" y="252">engineering memory</text>
+  <rect class="card" x="972" y="82" width="186" height="70" rx="14"/><text class="l" x="994" y="112">CLI</text><text class="s" x="994" y="136">index · search</text>
+  <rect class="card" x="972" y="170" width="186" height="70" rx="14"/><text class="l" x="994" y="200">FastAPI</text><text class="s" x="994" y="224">bearer-protected</text>
+  <rect class="card" x="972" y="258" width="186" height="70" rx="14"/><text class="l" x="994" y="288">MCP / dashboard</text><text class="s" x="994" y="312">optional interfaces</text>
+  <path class="a" d="M252 194H308"/><path class="a" d="M598 194H654"/><path class="a" d="M904 150H960"/><path class="a" d="M904 204H960"/><path class="a" d="M904 258H960"/>
+  <rect class="blue" x="320" y="366" width="584" height="76" rx="16"/><text class="l" x="342" y="398">Line-addressable evidence</text><text class="s" x="342" y="424">path · line range · content hash · indexed commit; optional answer generation remains explicitly bounded</text>
+  <path class="a dash" d="M785 278V354"/>
+  <text class="s" x="42" y="472">RepoPilot is for inspection and retrieval. It does not execute repository commands or apply patches.</text>
+</svg>
