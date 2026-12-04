@@ -59,7 +59,12 @@ def citation_is_valid(item: dict[str, Any], root: Path) -> bool:
     if (not path or not isinstance(start, int) or not isinstance(end, int) or start < 1
         or end < start or Path(path).is_absolute() or ".." in Path(path).parts or "\\" in path):
         return False
-    source = root / path
+    try:
+        resolved_root = root.resolve(strict=True)
+        source = (resolved_root / path).resolve(strict=True)
+        source.relative_to(resolved_root)
+    except (OSError, RuntimeError, ValueError):
+        return False
     if not source.is_file():
         return False
     lines = source.read_text(encoding="utf-8").splitlines()
