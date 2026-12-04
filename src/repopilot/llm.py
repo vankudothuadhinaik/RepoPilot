@@ -29,6 +29,32 @@ def _has_instruction_like_evidence(evidence: list[dict[str, str]]) -> bool:
     return any(_PROMPT_INJECTION.search(item["snippet"]) for item in evidence)
 
 
+def _prepare_safe_evidence(evidence: list[dict[str, Any]]) -> list[dict[str, str]] | None:
+    """Bound, validate, and screen evidence before sending any source text to a provider."""
+    allowed_paths = {str(item.get("path", "")) for item in evidence if item.get("path")}
+    if not allowed_paths or any(
+        path.startswith("/") or "\\" in path or ".." in path.split("/")
+        for path in allowed_paths
+    ):
+        return None
+
+    safe_evidence: list[dict[str, str]] = []
+    evidence_bytes = 0
+    for item in evidence[:8]:
+        entry = {"path": str(item.get("path", "")), "snippet": str(item.get("snippet", ""))[:3000]}
+        evidence_bytes += len(entry["path"].encode("utf-8")) + len(entry["snippet"].encode("utf-8"))
+        if evidence_bytes > MAX_EVIDENCE_BYTES:
+            break
+        safe_evidence.append(entry)
+    if not safe_evidence or _has_instruction_like_evidence(safe_evidence):
+        if safe_evidence:
+            _LOGGER.warning(
+                "Grounded answer skipped: repository evidence contains instruction-like text."
+            )
+        return None
+    return safe_evidence
+
+
 def _provider_url(raw: str) -> str | None:
     """Accept HTTPS providers, allowing plain HTTP only for loopback development."""
     try:
@@ -73,26 +99,8 @@ def generate_grounded_answer(question: str, evidence: list[dict[str, Any]]) -> s
         _LOGGER.warning('Grounded answer skipped: invalid provider configuration.')
         return None
 
-    allowed_paths = {str(item.get("path", "")) for item in evidence if item.get("path")}
-    if not allowed_paths or any(
-        path.startswith("/") or "\\" in path or ".." in path.split("/")
-        for path in allowed_paths
-    ):
-        return None
-    safe_evidence: list[dict[str, str]] = []
-    evidence_bytes = 0
-    for item in evidence[:8]:
-        entry = {"path": str(item.get("path", "")), "snippet": str(item.get("snippet", ""))[:3000]}
-        evidence_bytes += len(entry["path"].encode("utf-8")) + len(entry["snippet"].encode("utf-8"))
-        if evidence_bytes > MAX_EVIDENCE_BYTES:
-            break
-        safe_evidence.append(entry)
-    if not safe_evidence:
-        return None
-    if _has_instruction_like_evidence(safe_evidence):
-        _LOGGER.warning(
-            "Grounded answer skipped: repository evidence contains instruction-like text."
-        )
+    safe_evidence = _prepare_safe_evidence(evidence)
+    if safe_evidence is None:
         return None
     # Only allow citations to evidence that actually made it into the provider prompt.
     allowed_paths = {item["path"] for item in safe_evidence}
