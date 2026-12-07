@@ -2,16 +2,16 @@
 
 ## Current repository status
 
-- The current main snapshot before this documentation update is [`c9dfd71e88cd88b420bb48e1819bf34fa337b5fd`](https://github.com/vankudothuadhinaik/RepoPilot/commit/c9dfd71e88cd88b420bb48e1819bf34fa337b5fd).
-- [CI run #343](https://github.com/vankudothuadhinaik/RepoPilot/actions/runs/40949635764) and [CodeQL](https://github.com/vankudothuadhinaik/RepoPilot/actions/runs/40949635579) both completed successfully on that exact snapshot.
+- Current default-branch snapshot: [`4ba8db3e5bd1fe405341a0eadc6660f81b10b816`](https://github.com/vankudothuadhinaik/RepoPilot/commit/4ba8db3e5bd1fe405341a0eadc6660f81b10b816), including the prompt-boundary hardening in [PR #62](https://github.com/vankudothuadhinaik/RepoPilot/pull/62).
+- The latest default-branch [CI run #47398584553](https://github.com/vankudothuadhinaik/RepoPilot/actions/runs/47398584553) and [CodeQL run #47398584489](https://github.com/vankudothuadhinaik/RepoPilot/actions/runs/47398584489) both completed successfully on this snapshot. CI published retrieval, multi-repository ground-truth, and repository-performance artifacts for Python 3.11 and 3.12.
 - Free-provider CI support is merged in [PR #48](https://github.com/vankudothuadhinaik/RepoPilot/pull/48). Related merged work: [PR #45](https://github.com/vankudothuadhinaik/RepoPilot/pull/45), [PR #46](https://github.com/vankudothuadhinaik/RepoPilot/pull/46), and [PR #47](https://github.com/vankudothuadhinaik/RepoPilot/pull/47).
 
 ## Verified automated evaluation
 
-- Single-repository ground truth: 15/15 cases.
-- Multirepository ground truth: 41/41 cases.
+- Reproduced locally on 2026-12-07 with Python 3.12.16 using the versioned datasets and recorded source revisions: single-repository 15/15 cases and multirepository 41/41 cases.
 - Recorded single-repository metrics: Recall@1 12/13, Recall@5 13/13, MRR@5 0.9423, symbol/citation checks 13/13, unsupported abstention 2/2.
 - Recorded multirepository metrics: Recall@1 29/31, Recall@5 31/31, MRR@5 0.9543, citation validity 31/31, symbol accuracy 13/13, unsupported abstention 10/10.
+- The reports are deterministic regression evidence for these authored cases, not independent benchmark results. The multirepository report records dataset version 1 and SHA-256 `54f8365ec7fb1ebbf4c2483b42d80ba9177298d483e57fc0b8dae1ae80ac2cc0`.
 
 ## Live-provider evaluation
 
@@ -22,5 +22,6 @@
 ## Remaining independent checks and limitations
 
 - Independent second-person review of all 56 curated cases (15 single-repository and 41 multirepository) remains outstanding unless separately completed and recorded.
+- Follow [the independent review guide](evaluation-review-guide.md) to create a blind review packet, record case-level judgments, and recalculate results after adjudication. The guide is a process, not proof that review has happened.
 - These maintainer-authored checks and lexical/source-range metrics do not prove semantic entailment or production retrieval quality.
 - No external penetration test or independent production security assessment is claimed.
