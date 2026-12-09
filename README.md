@@ -39,7 +39,7 @@ This section separates automated checks from claims the project does **not** mak
 | Docker smoke test | The built image starts in CI, readiness responds, unauthenticated API access returns 401, and token-authenticated repository listing returns 200; Compose configuration is parsed. | A clean Doppler-driven Windows deployment, persistence/restart verification, or external penetration testing. |
 | Authentication checks | API routes under `/api/*` use a shared bearer token; health endpoints are public. | Multi-user identity, roles, per-user authorization, rate limiting, or transport security outside loopback. |
 
-**Latest repository CI:** the current default-branch commit passed [CI run 47398584553](https://github.com/vankudothuadhinaik/RepoPilot/actions/runs/47398584553). The [workflow page](https://github.com/vankudothuadhinaik/RepoPilot/actions/workflows/ci.yml) shows the exact commit, matrix jobs, benchmark artifacts, and reports.
+**Latest repository CI:** the current default-branch commit passed [CI run 48364891693](https://github.com/vankudothuadhinaik/RepoPilot/actions/runs/48364891693). The [workflow page](https://github.com/vankudothuadhinaik/RepoPilot/actions/workflows/ci.yml) shows the exact commit, matrix jobs, benchmark artifacts, and reports.
 
 CI publishes the synthetic retrieval report as `repopilot-retrieval-benchmark-py<version>-<commit-sha>` and a checked-out-repository performance baseline as `repopilot-repository-benchmark-py<version>-<commit-sha>`, separately for Python 3.11 and 3.12, both for 30 days. The report includes Recall@5, Recall@10, MRR@10, abstention accuracy, and per-query expected paths/ranks. Run the same evaluation locally with:
 
