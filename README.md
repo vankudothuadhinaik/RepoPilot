@@ -15,6 +15,20 @@
 
 RepoPilot is a local-first repository investigation tool for developers exploring unfamiliar codebases. It combines incremental indexing, SQLite full-text search, Python symbol extraction, conservative import/include relationships, cited evidence, optional grounded answers, and an optional web dashboard.
 
+## Try it locally
+
+Index a codebase and search it from your terminal. Python 3.11+ and Git are required; the CLI and local search do not need a cloud account, model API key, or Docker.
+
+```bash
+git clone https://github.com/vankudothuadhinaik/RepoPilot.git
+cd RepoPilot
+python -m pip install .
+repopilot index /path/to/your/repository
+repopilot search REPOSITORY_ID "authentication flow"
+```
+
+Use the repository ID printed by `repopilot index` (or listed by `repopilot repos`) in the final command. On Windows, replace the example path with a PowerShell path such as `C:\Users\you\source\project`.
+
 > **Project status:** MVP for local development and evaluation. The current offline multi-repository evaluation has 41 maintainer-authored cases (31 positive, 10 unsupported/negative) across RepoPilot and three recorded external source snapshots. Dataset provenance and source commit IDs are recorded; CI publishes per-case results and checks expected evidence ranges. The cases still need independent second-person review, and automated citation/path checks do not prove semantic claim entailment. These are regression checks, not proof of production retrieval accuracy. See [evaluation issue #33](https://github.com/vankudothuadhinaik/RepoPilot/issues/33) and the [independent review guide](docs/evaluation-review-guide.md) for the remaining review work. The optional live-provider evaluator supports OpenAI-compatible APIs; see [Live provider evaluation](docs/live-provider-evaluation.md).
 
 ## What it does
