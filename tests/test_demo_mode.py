@@ -70,6 +70,9 @@ def test_landing_page_is_served_with_a_restrictive_csp(demo_client):
     response = demo_client.get("/")
     assert response.status_code == 200
     assert "RepoPilot live demo" in response.text
+    assert "Try sample: greet" in response.text
+    assert 'sampleButton.disabled = true' in response.text
+    assert 'startsWith("sample_repo ")' in response.text
     assert "default-src 'none'" in response.headers["content-security-policy"]
     assert "innerHTML" not in response.text  # results are rendered with textContent only
 
