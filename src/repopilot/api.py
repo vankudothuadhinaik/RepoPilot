@@ -246,6 +246,10 @@ def ask_repository(repo_id: str, payload: AskRequest) -> dict[str, Any]:
             "mode": "retrieval_only",
         }
 
+    return compose_answer(payload.question, evidence)
+
+
+def compose_answer(question: str, evidence: list[dict[str, Any]]) -> dict[str, Any]:
     if demo_mode():
         # The public demo never calls an external LLM provider, so visitors cannot spend credits.
         return {
@@ -254,8 +258,7 @@ def ask_repository(repo_id: str, payload: AskRequest) -> dict[str, Any]:
             "abstained": False,
             "mode": "retrieval_only",
         }
-
-    generated_answer = generate_grounded_answer(payload.question, evidence)
+    generated_answer = generate_grounded_answer(question, evidence)
     if generated_answer:
         answer = generated_answer
         mode = "llm"
