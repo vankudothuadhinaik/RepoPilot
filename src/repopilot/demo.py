@@ -87,6 +87,7 @@ LANDING_PAGE = """<!doctype html>
   button.primary { background:var(--accent); border-color:var(--accent); color:#fff; cursor:pointer; }
   .chips { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px; font-size:14px; }
   .chips button { padding:4px 10px; cursor:pointer; border-radius:999px; }
+  .chips button:disabled { cursor:not-allowed; opacity:.6; }
   .card { border:1px solid var(--line); background:var(--card); border-radius:8px; margin:12px 0; overflow:hidden; }
   .card header { padding:8px 12px; border-bottom:1px solid var(--line); font:600 14px ui-monospace,monospace; }
   .card header span { color:var(--muted); font-weight:400; }
@@ -184,6 +185,18 @@ for (const ex of EXAMPLES) {
   b.addEventListener("click", () => { $("q").value = ex; run(ex); });
   $("chips").appendChild(b);
 }
+const sampleButton = el("button", "Try sample: greet");
+sampleButton.type = "button";
+sampleButton.disabled = true;
+sampleButton.addEventListener("click", () => {
+  const sample = Array.from(repoSel.options).find((option) =>
+    option.textContent.startsWith("sample_repo ")
+  );
+  if (sample) repoSel.value = sample.value;
+  $("q").value = "greet";
+  run("greet");
+});
+$("chips").appendChild(sampleButton);
 (async () => {
   try {
     const repos = await api("/api/repos");
@@ -192,6 +205,9 @@ for (const ex of EXAMPLES) {
       o.value = r.id;
       repoSel.appendChild(o);
     }
+    sampleButton.disabled = !Array.from(repoSel.options).some((option) =>
+      option.textContent.startsWith("sample_repo ")
+    );
     statusEl.textContent = repos.length ? "" : "No repositories are indexed yet.";
   } catch (err) {
     statusEl.textContent = err.message;
