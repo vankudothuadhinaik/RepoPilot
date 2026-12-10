@@ -102,3 +102,28 @@ PYTHONPATH=src python evals/benchmark_matrix.py \
 ```
 
 The report records the pinned upstream source revision for each snapshot, file count/bytes, first and unchanged incremental scan/persistence durations, fixed-query median/p95 latency, database size, scan errors, and Python-tracked peak allocations. CI publishes the path-redacted JSON artifact for 30 days. These are small, selected repository snapshots measured on the CI runner; timings are environment-dependent and do not establish performance across all repository sizes.
+
+## Evidence and verification summary
+
+This section separates automated checks from claims the project does **not** make.
+
+| Evidence source | What it establishes | What it does not establish |
+| --- | --- | --- |
+| GitHub Actions CI | The configured lint, type-check, test, compile, synthetic evaluation, repository benchmark, frontend build, Docker/Compose validation and container API smoke test, and optional MCP import jobs pass for the tested commit when the workflow is green. | External security certification or production readiness. |
+| Synthetic retrieval evaluations | Two distinct offline suites are configured: a lexical benchmark with 51 queries (46 positive, five negative) across three fixture repositories and 17 synthetic source files, and a multi-repository evidence benchmark with 41 cases (31 positive, 10 unsupported) across four pinned source snapshots. | Performance on representative repositories, semantic retrieval quality, or answer quality from an LLM. The maintainer-authored cases still need independent review. |
+| Docker smoke test | The built image starts in CI, readiness responds, unauthenticated API access returns 401, and token-authenticated repository listing returns 200; Compose configuration is parsed. | A clean Doppler-driven Windows deployment, persistence/restart verification, or external penetration testing. |
+| Authentication checks | API routes under `/api/*` use a shared bearer token; health endpoints are public. | Multi-user identity, roles, per-user authorization, rate limiting, or transport security outside loopback. |
+
+**Latest repository CI:** the current default-branch commit passed [CI run 48364891693](https://github.com/vankudothuadhinaik/RepoPilot/actions/runs/48364891693). The [workflow page](https://github.com/vankudothuadhinaik/RepoPilot/actions/workflows/ci.yml) shows the exact commit, matrix jobs, benchmark artifacts, and reports.
+
+CI publishes the synthetic retrieval report as `repopilot-retrieval-benchmark-py<version>-<commit-sha>` and a checked-out-repository performance baseline as `repopilot-repository-benchmark-py<version>-<commit-sha>`, separately for Python 3.11 and 3.12, both for 30 days. The report includes Recall@5, Recall@10, MRR@10, abstention accuracy, and per-query expected paths/ranks. Run the same evaluation locally with:
+
+```bash
+PYTHONPATH=src python evals/run_eval.py
+```
+
+Run a local repository performance baseline with `PYTHONPATH=src python evals/benchmark_repository.py /path/to/repo --output report.json`, or compare multiple authorized local repositories with `PYTHONPATH=src python evals/benchmark_matrix.py /path/to/repo-small /path/to/repo-medium /path/to/repo-large --output benchmark-matrix.json`. See [docs/evaluation.md](docs/evaluation.md) for methodology and limitations. For the optional live-provider evaluation and its strict limitations, see [docs/live-provider-evaluation.md](docs/live-provider-evaluation.md). No benchmark score is claimed here because scores should be read from the report generated for a specific commit.
+
+## Multi-repository evaluation status
+
+The offline multi-repository evaluation uses 41 maintainer-authored cases (31 positive, 10 unsupported) across RepoPilot plus three recorded external source snapshots. Its dataset records provenance and commit IDs; the evaluator materializes the recorded RepoPilot Git revision by default and fails if it is unavailable. Pass `--use-checkout` only to explicitly evaluate proposed worktree changes. CI publishes per-case results as an artifact. Expected source ranges are checked automatically, but independent second-person review remains pending. Automated retrieval and citation checks do not establish semantic claim entailment; live provider evaluation remains opt-in and depends on available provider credits. See [the evaluation audit](docs/evaluation_audit.md) for the case-by-case review and provenance limits.
