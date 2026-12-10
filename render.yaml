@@ -1,0 +1,17 @@
+# Render Blueprint for the public, read-only RepoPilot demo (free plan, no database).
+# The container indexes RepoPilot's own source and a sample project at startup, so
+# visitors can search real code without being able to index anything themselves.
+services:
+  - type: web
+    name: repopilot-demo
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    healthCheckPath: /health/ready
+    autoDeployTrigger: checksPass   # redeploy only after CI passes on main
+    envVars:
+      - key: REP_PILOT_DEMO_MODE
+        value: "true"
+      - key: REP_PILOT_DEMO_PATHS
+        value: /demo/repopilot,/demo/sample_repo

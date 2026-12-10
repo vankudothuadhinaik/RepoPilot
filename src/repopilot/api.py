@@ -4,21 +4,39 @@ import hmac
 import json
 import os
 import re
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Query, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel, Field
 
+from repopilot.demo import (
+    LANDING_PAGE,
+    LANDING_PAGE_HEADERS,
+    demo_mode,
+    is_allowed_demo_request,
+    seed_demo_repositories,
+)
 from repopilot.indexer import index_repository
 from repopilot.llm import generate_grounded_answer
 from repopilot.store import Store
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    if demo_mode():
+        seed_demo_repositories(store)
+    yield
+
 
 app = FastAPI(
     title="RepoPilot API",
     version="0.1.0",
     description="Local-first, evidence-grounded repository intelligence API.",
+    lifespan=lifespan,
 )
 store = Store()
 
@@ -27,6 +45,14 @@ async def require_api_token(request: Request, call_next: Any) -> Any:
     """Require a bearer token for every API route."""
     expected = os.getenv("REP_PILOT_API_TOKEN", "").strip()
     if request.url.path == "/api" or request.url.path.startswith("/api/"):
+        if demo_mode():
+            # Public demo: read-only, no token. Mutating routes are refused outright.
+            if is_allowed_demo_request(request.method, request.url.path):
+                return await call_next(request)
+            return JSONResponse(
+                status_code=403,
+                content={"detail": "This operation is disabled in the read-only public demo"},
+            )
         authorization = request.headers.get("authorization", "")
         scheme, _, supplied = authorization.partition(" ")
         if not expected or scheme.lower() != "bearer" or not supplied or not hmac.compare_digest(supplied, expected):
@@ -60,6 +86,13 @@ class MemoryCreate(BaseModel):
 class MemoryUpdate(BaseModel):
     summary: str | None = Field(default=None, max_length=4000)
     status: str | None = Field(default=None, pattern="^(proposed|verified|superseded|rejected)$")
+
+
+@app.get("/", include_in_schema=False)
+def landing_page() -> HTMLResponse:
+    if not demo_mode():
+        raise HTTPException(status_code=404, detail="Not Found")
+    return HTMLResponse(LANDING_PAGE, headers=LANDING_PAGE_HEADERS)
 
 
 @app.get("/health/live")
@@ -210,6 +243,15 @@ def ask_repository(repo_id: str, payload: AskRequest) -> dict[str, Any]:
             ),
             "evidence": [],
             "abstained": True,
+            "mode": "retrieval_only",
+        }
+
+    if demo_mode():
+        # The public demo never calls an external LLM provider, so visitors cannot spend credits.
+        return {
+            "answer": "Matching evidence from the indexed repository is shown below. AI answers are disabled in the public demo.",
+            "evidence": evidence,
+            "abstained": False,
             "mode": "retrieval_only",
         }
 
