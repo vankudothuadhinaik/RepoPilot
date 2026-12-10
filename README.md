@@ -11,9 +11,14 @@
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
   <img alt="Python 3.11–3.12" src="https://img.shields.io/badge/python-3.11%20%7C%203.12-3776AB.svg">
   <img alt="Local-first" src="https://img.shields.io/badge/storage-local--first-555.svg">
+  <a href="https://repopilot-demo.onrender.com"><img alt="Live demo" src="https://img.shields.io/badge/live%20demo-try%20it-2ea44f.svg"></a>
 </p>
 
 RepoPilot helps developers explore unfamiliar codebases. It builds a local SQLite full-text index of a repository, extracts Python symbols, maps imports across several languages, and returns **line-addressable evidence** for every result. Optional extras add grounded LLM answers, an [MCP](docs/mcp-setup.md) server for AI assistants, and a web dashboard.
+
+## Live demo
+
+**[Try RepoPilot in your browser](https://repopilot-demo.onrender.com)**: search RepoPilot's own source and docs with no install. The demo is read-only, needs no account and never calls an AI provider; results show the matching file paths and line ranges. It runs on a free tier, so the first request after idle time can take about a minute. How it is locked down: [docs/public-demo.md](docs/public-demo.md).
 
 ## Why RepoPilot
 
