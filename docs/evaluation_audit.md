@@ -195,3 +195,71 @@ external penetration test was performed as part of this audit.
 3. Offline lexical retrieval metrics, even when all cases pass, do not measure
    broad semantic retrieval, live-provider answer quality, production
    behavior, or resistance to an external penetration test.
+
+
+## Maintainer self-review: 2026-12-13
+
+This appendix records a fresh maintainer self-review of all 41 cases in
+`evals/datasets/ground_truth_multirepo.json`, against `main` revision
+`5a062b50ddd043da4aaca74a5876cadea5097749`. RepoPilot cases were materialized
+from the dataset's pinned commit `8f9a8c92385c1fd23156f0e5fa32bf7673842574`;
+external cases were checked against the recorded DataPulse, HealthStream, and
+matching-engine snapshots listed in the dataset. Every positive expected path
+and range was checked against its pinned source, and all 10 unsupported cases
+were checked for absent literal query-token hits.
+
+This is the account owner's maintainer self-review, not an independent
+second-person review. The dataset metadata records that distinction and leaves
+`independent_review_status` as `pending`. The source checks establish that the
+expected evidence exists at the cited locations; they do not by themselves
+prove broad semantic entailment or live-provider answer quality.
+
+| Case | Expected source | Maintainer check |
+| --- | --- | --- |
+| ground-truth-001 | `src/repopilot/api.py:26-38` | Source range and expected behavior confirmed against the pinned revision. |
+| ground-truth-002 | `src/repopilot/indexer.py:187-257` | Source range and expected behavior confirmed against the pinned revision. |
+| ground-truth-003 | `src/repopilot/store.py:282-331` | Source range and expected behavior confirmed against the pinned revision. |
+| ground-truth-005 | `src/repopilot/llm.py:19-38` | Source range and expected behavior confirmed against the pinned revision. |
+| ground-truth-006 | `src/repopilot/security.py:123-131` | Source range and expected behavior confirmed against the pinned revision. |
+| ground-truth-007 | `src/repopilot/security.py:236-328` | Source range and expected behavior confirmed against the pinned revision. |
+| ground-truth-008 | `src/repopilot/indexer.py:43-102` | Source range and expected behavior confirmed against the pinned revision. |
+| ground-truth-009 | `src/repopilot/indexer.py:105-184` | Source range and expected behavior confirmed against the pinned revision. |
+| ground-truth-010 | `src/repopilot/store.py:333-360` | Source range and expected behavior confirmed against the pinned revision. |
+| ground-truth-011 | `src/repopilot/store.py:404-421` | Source range and expected behavior confirmed against the pinned revision. |
+| ground-truth-012 | `src/repopilot/llm.py:41-168` | Source range and expected behavior confirmed against the pinned revision. |
+| ground-truth-013 | `src/repopilot/api.py:141-231` | Source range and expected behavior confirmed against the pinned revision. |
+| ground-truth-014 | `src/repopilot/store.py:459-466` | Source range and expected behavior confirmed against the pinned revision. |
+| ground-truth-015 | No expected source | Unsupported query: no literal query-term hit in its corpus; runner abstained. |
+| ground-truth-016 | No expected source | Unsupported query: no literal query-term hit in its corpus; runner abstained. |
+| multirepo-positive-001 | `backend/app/main.py:33` | Source range and expected behavior confirmed against the pinned revision. |
+| multirepo-positive-002 | `backend/app/main.py:67` | Source range and expected behavior confirmed against the pinned revision. |
+| multirepo-positive-003 | `backend/app/main.py:91` | Source range and expected behavior confirmed against the pinned revision. |
+| multirepo-positive-004 | `backend/app/main.py:100` | Source range and expected behavior confirmed against the pinned revision. |
+| multirepo-positive-005 | `backend/app/schemas.py:25` | Source range and expected behavior confirmed against the pinned revision. |
+| multirepo-positive-006 | `backend/app/models.py:11` | Source range and expected behavior confirmed against the pinned revision. |
+| multirepo-positive-007 | `healthstream_etl.py:14-24` | Source range and expected behavior confirmed against the pinned revision. |
+| multirepo-positive-008 | `healthstream_etl.py:42` | Source range and expected behavior confirmed against the pinned revision. |
+| multirepo-positive-009 | `healthstream_etl.py:50` | Source range and expected behavior confirmed against the pinned revision. |
+| multirepo-positive-010 | `healthstream_etl.py:104` | Source range and expected behavior confirmed against the pinned revision. |
+| multirepo-positive-011 | `healthstream_etl.py:88` | Source range and expected behavior confirmed against the pinned revision. |
+| multirepo-positive-012 | `healthstream_etl.py:121-123` | Source range and expected behavior confirmed against the pinned revision. |
+| multirepo-positive-013 | `src/OrderBook.cpp:12` | Source range and expected behavior confirmed against the pinned revision. |
+| multirepo-positive-014 | `src/OrderBook.cpp:36` | Source range and expected behavior confirmed against the pinned revision. |
+| multirepo-positive-015 | `src/OrderBook.cpp:16-22` | Source range and expected behavior confirmed against the pinned revision. |
+| multirepo-positive-016 | `src/OrderBook.cpp:115` | Source range and expected behavior confirmed against the pinned revision. |
+| multirepo-positive-017 | `src/OrderBook.cpp:152-153` | Source range and expected behavior confirmed against the pinned revision. |
+| multirepo-positive-018 | `src/OrderPool.cpp:22-23` | Source range and expected behavior confirmed against the pinned revision. |
+| multirepo-negative-001 | No expected source | Unsupported query: no literal query-term hit in its corpus; runner abstained. |
+| multirepo-negative-002 | No expected source | Unsupported query: no literal query-term hit in its corpus; runner abstained. |
+| multirepo-negative-003 | No expected source | Unsupported query: no literal query-term hit in its corpus; runner abstained. |
+| multirepo-negative-004 | No expected source | Unsupported query: no literal query-term hit in its corpus; runner abstained. |
+| multirepo-negative-005 | No expected source | Unsupported query: no literal query-term hit in its corpus; runner abstained. |
+| multirepo-negative-006 | No expected source | Unsupported query: no literal query-term hit in its corpus; runner abstained. |
+| multirepo-negative-007 | No expected source | Unsupported query: no literal query-term hit in its corpus; runner abstained. |
+| multirepo-negative-008 | No expected source | Unsupported query: no literal query-term hit in its corpus; runner abstained. |
+
+The offline runner was executed with source materialization enabled. It reported
+41/41 cases passing: 31 positive cases, 10 unsupported cases, Recall@1 0.9355,
+Recall@5 1.0, MRR@5 0.9543, source-range validity 1.0, symbol-range accuracy
+1.0 on 13 symbol cases, and unsupported abstention 1.0. No live LLM provider was
+called. These numbers describe this curated offline benchmark only.

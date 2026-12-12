@@ -5,8 +5,12 @@
   "authoring": {
     "status": "maintainer_authored",
     "independent_review_status": "pending",
-    "review_requirement": "A second reviewer should verify each query, expected path, and expected line against the pinned source snapshots before external benchmark claims.",
-    "created_at": "2026-10-29"
+    "review_requirement": "Maintainer self-review is recorded separately; independent second-person review remains pending before external accuracy claims.",
+    "created_at": "2026-10-29",
+    "maintainer_review_status": "complete",
+    "maintainer_reviewed_by": "Vankudothu Adhi Naik",
+    "maintainer_reviewed_at": "2026-12-13",
+    "maintainer_reviewed_revision": "5a062b50ddd043da4aaca74a5876cadea5097749"
   },
   "repositories": [
     {
