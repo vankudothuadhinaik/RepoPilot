@@ -28,14 +28,14 @@ def _decoded_query(question: dict[str, object]) -> str:
 
 
 def _blind_case(
-    case_id: str, repository: str, upstream: str, revision: str,
+    case_id: str, repository: str, source: dict[str, str],
     question: dict[str, object],
 ) -> dict[str, str]:
     return {
         "id": case_id,
         "repository": repository,
-        "upstream": upstream,
-        "revision": revision,
+        "upstream": source["upstream"],
+        "revision": source["revision"],
         "query": _decoded_query(question),
     }
 
@@ -43,10 +43,8 @@ def _blind_case(
 def _append_single_cases(cases: list[dict[str, str]], questions: list[dict[str, object]]) -> None:
     upstream = "https://github.com/vankudothuadhinaik/RepoPilot"
     for question in questions:
-        cases.append(_blind_case(
-            f"single:{question['id']}", "RepoPilot", upstream,
-            str(question["source_revision"]), question,
-        ))
+        source = {"upstream": upstream, "revision": str(question["source_revision"])}
+        cases.append(_blind_case(f"single:{question['id']}", "RepoPilot", source, question))
 
 
 def _append_multi_cases(
@@ -56,10 +54,8 @@ def _append_multi_cases(
     for question in questions:
         repository_id = str(question["repository"])
         repository = repositories[repository_id]
-        cases.append(_blind_case(
-            f"multi:{question['id']}", repository_id, repository["upstream"],
-            repository["commit"], question,
-        ))
+        source = {"upstream": repository["upstream"], "revision": repository["commit"]}
+        cases.append(_blind_case(f"multi:{question['id']}", repository_id, source, question))
 
 
 def _validate_cases(cases: list[dict[str, str]]) -> None:
