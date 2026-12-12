@@ -47,10 +47,20 @@ def test_positive_case_reports_structural_metrics(tmp_path):
     assert scored["expected_path_found"] and scored["source_lines_valid"]
     assert scored["answer_citations_supported"]
 
-def test_negative_case_requires_no_answer_and_no_evidence(tmp_path):
+def test_negative_case_requires_canonical_abstention_without_evidence(tmp_path):
+    from repopilot.api import ABSTENTION_ANSWER
+
     question = {"id": "negative", "expected_path": None}
-    assert score_case(question, {"abstained": True, "answer": "", "evidence": []}, tmp_path)["unsupported_question_abstained"]
-    assert not score_case(question, {"abstained": False, "answer": "Guess", "evidence": []}, tmp_path)["unsupported_question_abstained"]
+    canonical = {"abstained": True, "answer": ABSTENTION_ANSWER, "evidence": []}
+    assert score_case(question, canonical, tmp_path)["unsupported_question_abstained"]
+
+    for response in (
+        {"abstained": True, "answer": "", "evidence": []},
+        {"abstained": True, "answer": "The repository probably stores credentials here.", "evidence": []},
+        {"abstained": True, "answer": ABSTENTION_ANSWER, "evidence": [{"path": "src/a.py"}]},
+        {"abstained": False, "answer": ABSTENTION_ANSWER, "evidence": []},
+    ):
+        assert not score_case(question, response, tmp_path)["unsupported_question_abstained"]
 
 
 def test_live_evaluation_skips_without_provider_key(monkeypatch, tmp_path):

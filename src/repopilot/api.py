@@ -24,6 +24,11 @@ from repopilot.indexer import index_repository
 from repopilot.llm import generate_grounded_answer
 from repopilot.store import Store
 
+ABSTENTION_ANSWER = (
+    "I couldn't verify an answer from the indexed repository. "
+    "Try a more specific identifier or re-index the current checkout."
+)
+
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
@@ -176,7 +181,7 @@ def ask_repository(repo_id: str, payload: AskRequest) -> dict[str, Any]:
     results = store.search(repo_id, payload.question, payload.limit, payload.language, payload.path_prefix)
     if not results:
         return {
-            "answer": "I couldn't verify an answer from the indexed repository. Try a more specific identifier or re-index the current checkout.",
+            "answer": ABSTENTION_ANSWER,
             "evidence": [], "abstained": True,
         }
     evidence = []
@@ -237,10 +242,7 @@ def ask_repository(repo_id: str, payload: AskRequest) -> dict[str, Any]:
         })
     if not evidence:
         return {
-            "answer": (
-                "I couldn't verify an answer from query-matched repository evidence. "
-                "Try a more specific identifier or re-index the current checkout."
-            ),
+            "answer": ABSTENTION_ANSWER,
             "evidence": [],
             "abstained": True,
             "mode": "retrieval_only",

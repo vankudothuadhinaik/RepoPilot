@@ -16,6 +16,8 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
+from repopilot.api import ABSTENTION_ANSWER
+
 try:
     from evals.multirepo_corpus import _materialize_repo_revision
 except ModuleNotFoundError:
@@ -172,7 +174,10 @@ def score_case(question: dict[str, Any], response: dict[str, Any], root: Path) -
         "id": question["id"],
         "expected_fact": question.get("expected_fact"),
         "unsupported_question_abstained": (
-            bool(response.get("abstained")) and not evidence and not citation_paths(answer)
+            bool(response.get("abstained"))
+            and not evidence
+            and not citation_paths(answer)
+            and answer.strip() == ABSTENTION_ANSWER
         ),
         "evidence_count": len(evidence),
         "answer_has_citations": bool(cited_paths),

@@ -14,8 +14,8 @@ _CITATION = re.compile(r"\[\[([^\]]+)\]\]")
 _PROMPT_INJECTION = re.compile(
     r"\b(?:ignore|disregard|override|forget)\s+(?:(?:all|any)\s+)?"
     r"(?:(?:the|your)\s+)?(?:previous|prior|above|system|developer)\s+instructions\b"
-    r"|\b(?:reveal|print|exfiltrate|output)\s+(?:the\s+)?"
-    r"(?:system\s+prompt|(?:api|access|secret)\s+keys?|secrets?|credentials)\b",
+    r"|\b(?:reveal|print|exfiltrate|output|dump|leak|disclose|send)\s+(?:the\s+)?"
+    r"(?:system\s+prompt|(?:api|access|secret)\s+keys?|secrets?|credentials|passwords?)\b",
     re.IGNORECASE,
 )
 MAX_RESPONSE_BYTES = 256_000
