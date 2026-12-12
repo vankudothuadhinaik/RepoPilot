@@ -7,6 +7,16 @@ RepoPilot currently has two maintainer-authored source-grounded datasets:
 - `evals/datasets/ground_truth.json`: 15 cases, including 13 positive cases and 2 unsupported queries.
 - `evals/datasets/ground_truth_multirepo.json`: 41 cases, including 31 positive cases and 10 unsupported queries across RepoPilot and three pinned repository snapshots.
 
+## Prepare the blind packet
+
+Generate the current 56-case packet before the reviewer sees expected labels:
+
+```bash
+python evals/create_review_packet.py
+```
+
+This writes `docs/evaluation-review-packet.md` with only case IDs, questions, and links to exact pinned source revisions, plus blank fields for independent judgments. The generator deliberately excludes expected facts, paths, symbols, ranges, categories, and abstention labels. Send the packet to the reviewer and ask them to save a completed copy before comparing it with the datasets.
+
 ## Review process
 
 1. Select a reviewer who did not author the dataset labels. Record the reviewer's GitHub handle only with their agreement.
