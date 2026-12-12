@@ -17,43 +17,69 @@ SENSITIVE_FIELDS = {
 }
 
 
+def _decoded_query(question: dict[str, object]) -> str:
+    query = question.get("query")
+    if isinstance(query, str) and query:
+        return query
+    codepoints = question.get("query_codepoints", [])
+    if isinstance(codepoints, list):
+        return "".join(chr(value) for value in codepoints if isinstance(value, int))
+    return ""
+
+
+def _blind_case(
+    case_id: str, repository: str, upstream: str, revision: str,
+    question: dict[str, object],
+) -> dict[str, str]:
+    return {
+        "id": case_id,
+        "repository": repository,
+        "upstream": upstream,
+        "revision": revision,
+        "query": _decoded_query(question),
+    }
+
+
+def _append_single_cases(cases: list[dict[str, str]], questions: list[dict[str, object]]) -> None:
+    upstream = "https://github.com/vankudothuadhinaik/RepoPilot"
+    for question in questions:
+        cases.append(_blind_case(
+            f"single:{question['id']}", "RepoPilot", upstream,
+            str(question["source_revision"]), question,
+        ))
+
+
+def _append_multi_cases(
+    cases: list[dict[str, str]], questions: list[dict[str, object]],
+    repositories: dict[str, dict[str, str]],
+) -> None:
+    for question in questions:
+        repository_id = str(question["repository"])
+        repository = repositories[repository_id]
+        cases.append(_blind_case(
+            f"multi:{question['id']}", repository_id, repository["upstream"],
+            repository["commit"], question,
+        ))
+
+
+def _validate_cases(cases: list[dict[str, str]]) -> None:
+    ids = [case["id"] for case in cases]
+    if len(cases) != 56 or len(ids) != len(set(ids)):
+        raise ValueError("Expected 56 uniquely identified review cases")
+    if any(not case["query"] or len(case["revision"]) != 40 for case in cases):
+        raise ValueError("Each review case must have a question and full pinned revision")
+
+
 def load_blind_cases(root: Path = ROOT) -> list[dict[str, str]]:
     """Load only question, repository and pinned source provenance for blind review."""
     single = json.loads((root / "evals/datasets/ground_truth.json").read_text(encoding="utf-8"))
     multi = json.loads((root / "evals/datasets/ground_truth_multirepo.json").read_text(encoding="utf-8"))
     repositories = {item["id"]: item for item in multi["repositories"]}
     cases: list[dict[str, str]] = []
-
-    for question in single["questions"]:
-        cases.append({
-            "id": f"single:{question['id']}",
-            "repository": "RepoPilot",
-            "upstream": "https://github.com/vankudothuadhinaik/RepoPilot",
-            "revision": question["source_revision"],
-            "query": question.get("query") or "".join(
-                chr(codepoint) for codepoint in question.get("query_codepoints", [])
-            ),
-        })
-
-    for question in multi["questions"]:
-        repository = repositories[question["repository"]]
-        cases.append({
-            "id": f"multi:{question['id']}",
-            "repository": question["repository"],
-            "upstream": repository["upstream"],
-            "revision": repository["commit"],
-            "query": question.get("query") or "".join(
-                chr(codepoint) for codepoint in question.get("query_codepoints", [])
-            ),
-        })
-
-    ids = [case["id"] for case in cases]
-    if len(cases) != 56 or len(ids) != len(set(ids)):
-        raise ValueError("Expected 56 uniquely identified review cases")
-    if any(not case["query"] or len(case["revision"]) != 40 for case in cases):
-        raise ValueError("Each review case must have a question and full pinned revision")
+    _append_single_cases(cases, single["questions"])
+    _append_multi_cases(cases, multi["questions"], repositories)
+    _validate_cases(cases)
     return cases
-
 
 def render_packet(cases: list[dict[str, str]]) -> str:
     """Render a blind review form without any expected labels or facts."""
