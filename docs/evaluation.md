@@ -127,3 +127,25 @@ Run a local repository performance baseline with `PYTHONPATH=src python evals/be
 ## Multi-repository evaluation status
 
 The offline multi-repository evaluation uses 41 maintainer-authored cases (31 positive, 10 unsupported) across RepoPilot plus three recorded external source snapshots. Its dataset records provenance and commit IDs; the evaluator materializes the recorded RepoPilot Git revision by default and fails if it is unavailable. Pass `--use-checkout` only to explicitly evaluate proposed worktree changes. CI publishes per-case results as an artifact. Expected source ranges are checked automatically, but independent second-person review remains pending. Automated retrieval and citation checks do not establish semantic claim entailment; live provider evaluation remains opt-in and depends on available provider credits. See [the evaluation audit](docs/evaluation_audit.md) for the case-by-case review and provenance limits.
+
+
+## Adversarial regression coverage
+
+Run the focused offline regressions (all provider requests are mocked):
+
+```bash
+python -m pytest tests/test_llm.py tests/test_provider_eval.py tests/test_multirepo_ground_truth.py
+```
+
+| Risk / case | Regression coverage | Limit |
+| --- | --- | --- |
+| Repository prompt injection | `test_llm_skips_provider_for_explicit_instruction_like_repository_text` checks instruction override and secret-exfiltration phrases before any outbound request; additional high-signal exfiltration verbs and a benign security-text control are included. | This is a narrow phrase heuristic. Novel, encoded, or obfuscated instructions may evade it; it is not a general injection detector. |
+| Unsupported or ambiguous query | Pinned ground-truth negatives require no evidence and an explicit abstention. The provider scorer accepts only the API's canonical abstention message, with no evidence or citations. | The curated negatives are small and cannot establish general abstention behavior. |
+| Malformed provider response | Tests cover invalid JSON, malformed shapes/content types, oversized bodies, and timeouts using mocked responses. | No live provider was contacted by these tests. |
+| Invalid or unsupported citation | Tests reject unknown/malformed citation tokens, source-line mismatches, traversal and symlink escapes, citations to evidence omitted from the prompt, and unquoted/uncited claims. | Structural checks cannot prove semantic entailment of arbitrary natural-language claims. |
+
+The scorer fix prevents a response containing an arbitrary unsupported guess from
+passing merely because it sets `abstained=true` and omits citations. The API now
+uses one shared fixed abstention message, and the evaluator requires that exact
+message alongside an empty evidence list. This improves the integrity of the
+curated offline score; it does not create a semantic correctness guarantee.
