@@ -20,6 +20,8 @@ RepoPilot helps developers explore unfamiliar codebases. It builds a local SQLit
 
 **[Try RepoPilot in your browser](https://repopilot-demo.onrender.com)**: search RepoPilot's own source and docs with no install. Click **Try sample: greet** for a working search against a tiny example codebase; the result shows the file and matching source lines. The demo is read-only, needs no account and never calls an AI provider. It runs on a free tier, so the first request after idle time can take about a minute. How it is locked down: [docs/public-demo.md](docs/public-demo.md).
 
+![Live RepoPilot demo showing a search for “greet” and its source result](docs/demo-search.jpg)
+
 ## Why RepoPilot
 
 - **Evidence, not summaries.** Results carry repository paths and line ranges you can verify.
